@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceVision AI — Face Detection &amp; Recognition Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+            <path d="M16 20h2a2 2 0 0 0 2-2v-2" />
+            <circle cx="9.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="14.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            <path d="M9 14.5c.8 1 1.9 1.5 3 1.5s2.2-.5 3-1.5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">FaceVision AI</span>
+          <span class="brand-sub">Detection &amp; Recognition Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Workspace sections">
+        <button class="nav-tab" role="tab" id="tab-studio" aria-selected="true" aria-controls="view-studio" data-view="studio" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M7 18c1.2-2.2 3-3 5-3s3.8.8 5 3"/></svg>
+          Studio
+        </button>
+        <button class="nav-tab" role="tab" id="tab-gallery" aria-selected="false" aria-controls="view-gallery" data-view="gallery" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Face Gallery
+          <span class="badge badge-accent" id="gallery-count-badge">0</span>
+        </button>
+        <button class="nav-tab" role="tab" id="tab-arch" aria-selected="false" aria-controls="view-arch" data-view="arch" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3.5"/></svg>
+          Models &amp; ArcFace
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="engine-status" data-state="loading" role="status" aria-live="polite" title="Active computer vision inference engine">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="engine-status-text">Initializing engine…</span>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== STUDIO VIEW ==================== -->
+    <section class="view active" id="view-studio" role="tabpanel" aria-labelledby="tab-studio">
+      <div class="studio-grid">
+        <!-- Main Stage Column -->
+        <div class="card">
+          <div class="stage-toolbar">
+            <div class="segmented" role="group" aria-label="Input source">
+              <button class="seg-btn active" type="button" data-source="image" id="src-image">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                Image
+              </button>
+              <button class="seg-btn" type="button" data-source="video" id="src-video">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3Z"/></svg>
+                Video
+              </button>
+              <button class="seg-btn" type="button" data-source="camera" id="src-camera">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Live Camera
+              </button>
+            </div>
+
+            <div class="toolbar-group">
+              <label class="sr-only" for="detector-select">Face Detection Model</label>
+              <select class="select" id="detector-select" title="Select face detection model">
+                <option value="ssd">SSD MobileNet v1 (Deep Learning)</option>
+                <option value="tiny">Tiny Face Detector (Fast CNN)</option>
+                <option value="haar">Haar Cascade (Viola-Jones Integral)</option>
+              </select>
+
+              <button class="btn btn-sm" id="upload-trigger-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload
+              </button>
+              <button class="btn btn-primary btn-sm" id="run-detect-btn" type="button" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Scan Now
+              </button>
+            </div>
+          </div>
+
+          <div class="overlay-bar" role="group" aria-label="Overlay layers">
+            <span class="overlay-bar-label">Overlays</span>
+            <label class="chip-toggle"><input type="checkbox" id="opt-boxes" checked /> Bounding Boxes</label>
+            <label class="chip-toggle"><input type="checkbox" id="opt-labels" checked /> Recognition Labels</label>
+            <label class="chip-toggle"><input type="checkbox" id="opt-landmarks" checked /> 68 Landmarks</label>
+            <label class="chip-toggle"><input type="checkbox" id="opt-confidence" checked /> Confidence</label>
+            <label class="chip-toggle"><input type="checkbox" id="opt-expressions" /> Expressions</label>
+            <label class="chip-toggle"><input type="checkbox" id="opt-mirror" checked /> Mirror Cam</label>
+          </div>
+
+          <div class="stage-viewport" id="stage-viewport">
+            <div class="stage-badge" id="stage-badge" hidden>LIVE</div>
+
+            <div class="stage-empty" id="stage-empty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2" />
+                  <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                  <path d="M16 20h2a2 2 0 0 0 2-2v-2" />
+                  <circle cx="12" cy="11" r="3" />
+                  <path d="M7.5 17.5a5 5 0 0 1 9 0" />
+                </svg>
+              </div>
+              <h2>Detect &amp; Recognize Faces Instantly</h2>
+              <p>
+                Drop an image or video here, start your webcam, or try a built-in sample photo.
+                Enroll any detected face into the Gallery to recognize it across other images, videos, or live camera feeds.
+              </p>
+              <div class="btn-row" style="justify-content:center;">
+                <button class="btn btn-primary" id="empty-upload-img" type="button">Upload Image</button>
+                <button class="btn" id="empty-upload-vid" type="button">Upload Video</button>
+                <button class="btn" id="empty-start-cam" type="button">Start Camera</button>
+              </div>
+              <div class="sample-strip" id="sample-strip">
+                <span class="sample-label">Quick-test sample photos (processed 100% locally in your browser):</span>
+              </div>
+            </div>
+
+            <div class="canvas-frame" id="canvas-frame" hidden>
+              <img id="stage-image" alt="Uploaded scene for face detection" hidden />
+              <video id="stage-video" playsinline muted hidden></video>
+              <canvas id="overlay-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Video Controls -->
+          <div class="video-bar" id="video-bar" hidden>
+            <button class="btn btn-sm" id="vid-play-btn" type="button">Play</button>
+            <input type="range" id="vid-seek" min="0" max="100" step="0.1" value="0" aria-label="Video timeline" />
+            <span class="video-time mono" id="vid-time">0:00 / 0:00</span>
+            <label class="sr-only" for="vid-interval">Scan interval</label>
+            <select class="select" id="vid-interval" title="Detection interval">
+              <option value="120">Fast (~8 FPS)</option>
+              <option value="220" selected>Balanced (~4.5 FPS)</option>
+              <option value="450">Eco (~2 FPS)</option>
+            </select>
+            <button class="btn btn-sm" id="vid-snapshot-btn" type="button">Snapshot</button>
+          </div>
+
+          <!-- Telemetry Strip -->
+          <div class="telemetry-strip">
+            <div class="metric">
+              <div class="metric-label">Faces Found</div>
+              <div class="metric-value accent mono" id="metric-total">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Known Matches</div>
+              <div class="metric-value success mono" id="metric-known">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Unknown</div>
+              <div class="metric-value warning mono" id="metric-unknown">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Inference</div>
+              <div class="metric-value mono" id="metric-time">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Detector</div>
+              <div class="metric-value" id="metric-detector">SSD MobileNet</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Resolution</div>
+              <div class="metric-value mono" id="metric-res">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Sidebar -->
+        <aside class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pipeline Parameters</h2>
+              <button class="btn btn-sm" id="reload-models-btn" type="button" title="Retry loading pre-trained deep learning weights from CDN">Retry DL</button>
+            </div>
+            <div class="card-body stack">
+              <div class="notice info" id="engine-notice">
+                Loading pre-trained deep learning models (<strong>SSD MobileNet v1</strong>, <strong>TinyFaceDetector</strong>, <strong>68-Point Landmarks</strong>, <strong>128-D ResNet Recognition</strong>). All processing stays private in your browser.
+              </div>
+
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="conf-slider">Detection Confidence</label>
+                  <span class="control-val mono" id="conf-val">0.50</span>
+                </div>
+                <input type="range" id="conf-slider" min="0.15" max="0.95" step="0.01" value="0.50" />
+              </div>
+
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="match-slider">Recognition Threshold (Cosine)</label>
+                  <span class="control-val mono" id="match-val">0.60</span>
+                </div>
+                <input type="range" id="match-slider" min="0.25" max="0.95" step="0.01" value="0.60" />
+                <span style="font-size:0.71rem;color:var(--text-muted);">
+                  Higher = stricter matching. Converted from embedding Euclidean distance automatically.
+                </span>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="btn-row">
+                <button class="btn btn-sm" id="export-png-btn" type="button" disabled>Download PNG</button>
+                <button class="btn btn-sm" id="export-json-btn" type="button" disabled>Export JSON</button>
+                <button class="btn btn-sm btn-danger" id="clear-stage-btn" type="button" disabled>Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Detected Faces</h2>
+              <span class="badge badge-accent" id="detected-count-badge">0 found</span>
+            </div>
+            <div class="card-body">
+              <div class="face-list" id="face-list">
+                <div class="empty-inline">
+                  No detections yet. Load a sample, upload media, or enable your webcam to inspect bounding boxes, landmarks, and similarity scores.
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== GALLERY & VERIFICATION VIEW ==================== -->
+    <section class="view" id="view-gallery" role="tabpanel" aria-labelledby="tab-gallery">
+      <div class="gallery-grid-layout">
+        <!-- Enroll Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Enroll New Identity</h2>
+            <span class="badge badge-violet">128-D Embedding</span>
+          </div>
+          <div class="card-body stack">
+            <div class="control-row">
+              <label class="control-label" for="enroll-name">Person Name / Label</label>
+              <input class="text-input" id="enroll-name" type="text" placeholder="e.g., Maya Lin" maxlength="48" />
+            </div>
+
+            <div class="enroll-preview" id="enroll-preview">
+              <span style="font-size:0.82rem;color:var(--text-muted);">Select a clear, front-facing portrait photo to extract its face embedding.</span>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-sm" id="enroll-pick-btn" type="button">Choose Photo</button>
+              <button class="btn btn-primary btn-sm" id="enroll-save-btn" type="button" disabled>Extract &amp; Save</button>
+            </div>
+
+            <div class="notice" id="enroll-hint">
+              Tip: Adding multiple photos with the same name averages their embeddings (centroid prototype), improving recognition accuracy under different lighting and angles — just like production ArcFace galleries.
+            </div>
+          </div>
+        </div>
+
+        <!-- Enrolled Identities + 1:1 Verification -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Enrolled Identities</h2>
+              <div class="btn-row">
+                <button class="btn btn-sm" id="export-gallery-btn" type="button">Export</button>
+                <button class="btn btn-sm" id="import-gallery-btn" type="button">Import</button>
+                <button class="btn btn-sm btn-danger" id="clear-gallery-btn" type="button">Clear All</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="gallery-cards" id="gallery-cards">
+                <div class="empty-inline" style="grid-column:1 / -1;">
+                  No identities enrolled yet. Enroll a photo here or click <strong>Enroll</strong> on any detected face inside the Studio.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">1:1 Siamese Face Verification</h2>
+              <span class="badge badge-accent">Cosine &amp; L2 Distance</span>
+            </div>
+            <div class="card-body">
+              <div class="verify-grid">
+                <div class="verify-slot">
+                  <div class="verify-img-wrap" id="verify-wrap-a">Upload Face A</div>
+                  <div class="btn-row">
+                    <button class="btn btn-sm" id="verify-upload-a" type="button">Upload A</button>
+                    <select class="select" id="verify-select-a" aria-label="Pick enrolled identity for A">
+                      <option value="">From Gallery…</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="verify-center">
+                  <div class="verdict-ring" id="verdict-ring">
+                    <span class="verdict-score mono" id="verdict-score">—</span>
+                    <span class="verdict-label" id="verdict-label">READY</span>
+                  </div>
+                  <div style="font-size:0.73rem;color:var(--text-muted);" class="mono" id="verdict-metrics">
+                    L2: — | θ: —
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="verify-run-btn" type="button" disabled>Compare Pair</button>
+                </div>
+
+                <div class="verify-slot">
+                  <div class="verify-img-wrap" id="verify-wrap-b">Upload Face B</div>
+                  <div class="btn-row">
+                    <button class="btn btn-sm" id="verify-upload-b" type="button">Upload B</button>
+                    <select class="select" id="verify-select-b" aria-label="Pick enrolled identity for B">
+                      <option value="">From Gallery…</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <canvas id="embedding-canvas" width="900" height="120" aria-label="Embedding vector element-wise comparison heatmap"></canvas>
+              <p style="font-size:0.73rem;color:var(--text-muted);margin-top:0.45rem;">
+                Embedding signature comparison (first 64 dimensions): top row = Face A, bottom row = Face B. Matching faces share aligned activation patterns across dimensions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ARCHITECTURE & ARCFACE VIEW ==================== -->
+    <section class="view" id="view-arch" role="tabpanel" aria-labelledby="tab-arch">
+      <div class="arch-grid">
+        <article class="arch-card">
+          <span class="badge badge-warning" style="align-self:flex-start;">Classical CV</span>
+          <h3>Haar Cascades (Viola-Jones)</h3>
+          <p>
+            Uses fast integral images and AdaBoost-selected rectangular edge/line contrast features across a sliding window cascade. Ideal for lightweight CPU-only frontal detection.
+          </p>
+          <div class="arch-specs">
+            <div class="arch-spec-row"><span>Speed</span><span class="mono">Very Fast</span></div>
+            <div class="arch-spec-row"><span>Pose / Occlusion</span><span>Limited</span></div>
+            <div class="arch-spec-row"><span>Browser Mode</span><span>Available</span></div>
+            <div class="arch-spec-row"><span>Python File</span><span class="mono">detect_haar.py</span></div>
+          </div>
+        </article>
+
+        <article class="arch-card">
+          <span class="badge badge-accent" style="align-self:flex-start;">Deep Learning Detector</span>
+          <h3>SSD MobileNet v1 / Tiny CNN</h3>
+          <p>
+            Single-shot convolutional detectors predict bounding boxes and class confidence scores in a single forward pass, paired with 68-point facial landmark regression for alignment.
+          </p>
+          <div class="arch-specs">
+            <div class="arch-spec-row"><span>Speed</span><span class="mono">Real-time</span></div>
+            <div class="arch-spec-row"><span>Pose / Lighting</span><span>Strong</span></div>
+            <div class="arch-spec-row"><span>Browser Mode</span><span>Live Default</span></div>
+            <div class="arch-spec-row"><span>Weights</span><span>Pre-trained CNN</span></div>
+          </div>
+        </article>
+
+        <article class="arch-card">
+          <span class="badge badge-violet" style="align-self:flex-start;">Metric Learning</span>
+          <h3>Siamese Networks</h3>
+          <p>
+            Two weight-sharing encoders map face crops into an embedding space trained with contrastive or triplet loss so same-person pairs sit closer than impostors.
+          </p>
+          <div class="arch-specs">
+            <div class="arch-spec-row"><span>Embedding</span><span class="mono">128-D L2</span></div>
+            <div class="arch-spec-row"><span>Loss Function</span><span>Triplet / Contrastive</span></div>
+            <div class="arch-spec-row"><span>Browser Mode</span><span>1:1 Verify + Gallery</span></div>
+            <div class="arch-spec-row"><span>Python File</span><span class="mono">siamese_network.py</span></div>
+          </div>
+        </article>
+
+        <article class="arch-card">
+          <span class="badge badge-success" style="align-self:flex-start;">State-of-the-Art</span>
+          <h3>ArcFace (Angular Margin)</h3>
+          <p>
+            Projects L2-normalized features and class weights onto a hypersphere and adds an angular margin penalty <em>m</em> directly in angle space θ for razor-sharp identity separation.
+          </p>
+          <div class="arch-specs">
+            <div class="arch-spec-row"><span>Embedding</span><span class="mono">512-D Unit</span></div>
+            <div class="arch-spec-row"><span>Loss Function</span><span>Additive Angular</span></div>
+            <div class="arch-spec-row"><span>Open-Set Accuracy</span><span>Excellent</span></div>
+            <div class="arch-spec-row"><span>Python File</span><span class="mono">recognize_arcface.py</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="arch-split">
+        <!-- Interactive ArcFace Visualizer -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Interactive ArcFace Hypersphere Visualizer</h2>
+            <span class="badge badge-success">cos(θ + m)</span>
+          </div>
+          <div class="card-body stack">
+            <div class="formula-box mono">
+              L = -log( exp(s · cos(θ<sub>y</sub> + m)) / (exp(s · cos(θ<sub>y</sub> + m)) + Σ<sub>j≠y</sub> exp(s · cos(θ<sub>j</sub>))) )
+            </div>
+
+            <canvas id="arcface-canvas" width="640" height="320"></canvas>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="arc-theta">Sample-to-Identity Angle θ</label>
+                <span class="control-val mono" id="arc-theta-val">28°</span>
+              </div>
+              <input type="range" id="arc-theta" min="0" max="120" step="1" value="28" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="arc-margin">Additive Angular Margin m (rad / deg)</label>
+                <span class="control-val mono" id="arc-margin-val">0.50 rad (28.6°)</span>
+              </div>
+              <input type="range" id="arc-margin" min="0" max="0.9" step="0.02" value="0.50" />
+            </div>
+
+            <div class="control-row">
+              <div class="control-label">
+                <label for="arc-scale">Feature Scale s</label>
+                <span class="control-val mono" id="arc-scale-val">64</span>
+              </div>
+              <input type="range" id="arc-scale" min="8" max="64" step="2" value="64" />
+            </div>
+
+            <div class="notice" id="arc-readout"></div>
+          </div>
+        </div>
+
+        <!-- Comparison Table & Python Quick-Start -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Model Trade-Off Matrix</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Task</th>
+                    <th>Feature Space</th>
+                    <th>Best For</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Haar Cascade</strong></td>
+                    <td>Detection</td>
+                    <td class="mono">Haar / AdaBoost</td>
+                    <td>Embedded / CPU legacy</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tiny CNN</strong></td>
+                    <td>Detection</td>
+                    <td class="mono">Depthwise Conv</td>
+                    <td>Live webcam, mobile</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SSD MobileNet v1</strong></td>
+                    <td>Detection</td>
+                    <td class="mono">Multi-scale Anchors</td>
+                    <td>Crowd photos, video</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Siamese Net</strong></td>
+                    <td>Recognition</td>
+                    <td class="mono">128-D L2 / Triplet</td>
+                    <td>Browser 1:1 / Gallery</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ArcFace</strong></td>
+                    <td>Recognition</td>
+                    <td class="mono">512-D Hypersphere</td>
+                    <td>High-security Python API</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Python Backend &amp; CLI Companion</h2>
+              <button class="btn btn-sm" id="copy-cli-btn" type="button">Copy Commands</button>
+            </div>
+            <div class="card-body stack">
+              <p style="font-size:0.81rem;color:var(--text-secondary);">
+                This project ships with a complete Python companion suite using <strong>OpenCV Haar Cascades</strong>, a <strong>PyTorch Siamese Network</strong> module, and <strong>InsightFace ArcFace (512-D)</strong>.
+              </p>
+              <pre class="code-block mono" id="cli-snippet"># 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Haar Cascade detection (image / video / webcam)
+python python/detect_haar.py --source 0
+
+# 3. ArcFace 512-D detection + recognition
+python python/recognize_arcface.py --gallery known_faces/ --source photo.jpg
+
+# 4. Serve this website locally (best for camera &amp; CORS)
+python python/server.py --port 8000</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>FaceVision AI — Privacy-first client-side detection &amp; recognition. No photos or embeddings leave your device.</span>
+    <span class="mono">SSD MobileNet v1 · TinyCNN · Haar Cascade · Siamese · ArcFace</span>
+  </footer>
+
+  <!-- Enroll Face Quick Modal -->
+  <dialog class="modal" id="enroll-modal">
+    <form method="dialog" id="enroll-modal-form">
+      <div class="modal-head">
+        <h3 style="font-size:0.98rem;font-weight:600;">Enroll Detected Face</h3>
+        <button class="icon-btn" type="button" id="modal-close-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-face-preview">
+          <img id="modal-face-img" alt="Selected face crop" />
+          <div style="min-width:0;">
+            <div style="font-weight:600;font-size:0.88rem;">Extracted Face Embedding</div>
+            <div style="font-size:0.74rem;color:var(--text-muted);" class="mono" id="modal-face-meta">128-D vector ready</div>
+          </div>
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="modal-name-input">Identity Name</label>
+          <input class="text-input" id="modal-name-input" type="text" placeholder="Enter person's name…" maxlength="48" required />
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);">
+          If this name already exists in your Gallery, this sample will be merged into its prototype embedding for higher accuracy.
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" type="button" id="modal-cancel-btn">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save Identity</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="file-input-image" accept="image/*" hidden />
+  <input type="file" id="file-input-video" accept="video/*" hidden />
+  <input type="file" id="file-input-enroll" accept="image/*" hidden />
+  <input type="file" id="file-input-verify-a" accept="image/*" hidden />
+  <input type="file" id="file-input-verify-b" accept="image/*" hidden />
+  <input type="file" id="file-input-import-gallery" accept="application/json" hidden />
+
+  <div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+  <!-- Optional bundled base64 sample gallery (works offline on file:// with zero CORS taint) -->
+  <script src="assets/samples.js"></script>
+  <!-- Pre-trained deep learning engine loader (vladmandic/face-api via jsDelivr CDN, optional graceful fallback) -->
+  <script src="js/cv-fallback.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/visualizers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Python companion pipeline dependencies
+# Note: The website (index.html) runs in any modern browser with ZERO Python install.
+
+opencv-python>=4.9.0
+numpy>=1.26.0
+
+# Optional: ArcFace 512-D recognition pipeline (python/recognize_arcface.py)
+insightface>=0.7.3
+onnxruntime>=1.17.0
+
+# Optional: Siamese Network PyTorch architecture (python/siamese_network.py)
+torch>=2.2.0
